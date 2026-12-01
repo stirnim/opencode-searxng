@@ -33,22 +33,31 @@ Then tell OpenCode where your SearXNG is, in one of two ways.
 ```jsonc
 {
   "plugins": [
-    { "package": "/Users/you/src/opencode-searxng", "options": { "url": "http://10.0.0.2:8080" } }
+    {
+      "package": "/Users/you/src/opencode-searxng",
+      "options": { "url": "http://10.0.0.2:8080", "fallback": "tavily" }
+    }
   ]
 }
 ```
 
 The path must be absolute (or start with `./` or `../` relative to that config file).
 
-**In a plugins directory:** symlink the repo into `~/.config/opencode/plugins/` and set the URL in the
+**In a plugins directory:** symlink the repo into `~/.config/opencode/plugins/` and set the options in the
 environment OpenCode starts in:
 
 ```bash
 ln -s ~/src/opencode-searxng ~/.config/opencode/plugins/searxng
 export SEARXNG_URL=http://10.0.0.2:8080
+export SEARXNG_FALLBACK=tavily
 ```
 
-The `url` option wins over `SEARXNG_URL`. Without either, the plugin does nothing.
+| Option | Variable | |
+|---|---|---|
+| `url` | `SEARXNG_URL` | your SearXNG. Without it, the plugin does nothing. |
+| `fallback` | `SEARXNG_FALLBACK` | optional: a built-in provider (`tavily`, `exa`, `parallel`, `firecrawl`, `tinyfish`) for when SearXNG cannot be reached |
+
+An option wins over its variable.
 
 ## What it does
 
@@ -58,6 +67,15 @@ The `url` option wins over `SEARXNG_URL`. Without either, the plugin does nothin
   `false` turns web search off.
 - Returns the first 8 results (URL, title, snippet, publication date when SearXNG has one), without duplicate
   URLs. A search times out after 20 seconds.
+- Checks first that SearXNG answers (`/healthz`, 2 seconds), and remembers the answer for a minute. When it
+  does not, for example on a laptop away from the network SearXNG is on:
+  - with a `fallback`, the query goes to that provider through OpenCode's own web search, and the first
+    result says `[SearXNG at ... is not reachable, these results are from tavily]`. That provider then sees
+    the query and your IP, as it would without this plugin.
+  - without one, the search fails at once with "SearXNG at ... is not reachable".
+
+  Only an unreachable SearXNG falls back. An error SearXNG answers with (a 403 for a missing JSON format, a
+  500) is reported, so a misconfigured instance does not quietly send queries elsewhere.
 
 It does not change `webfetch`, which fetches pages directly from where OpenCode runs.
 
