@@ -173,9 +173,16 @@ test("reads SEARXNG_URL and SEARXNG_FALLBACK, and keeps a configured choice", as
   }
 })
 
-test("does nothing without a URL", async () => {
+test("turns web search off without a URL", async () => {
   const e = editor()
   await plugin.setup(e.ctx({}))
   assert.equal(e.state.providers.length, 0)
-  assert.equal(e.state.selection, undefined)
+  assert.equal(e.state.selection, false)
+})
+
+test("keeps a configured choice without a URL", async () => {
+  const e = editor("exa")
+  await plugin.setup(e.ctx({}))
+  assert.equal(e.state.providers.length, 0)
+  assert.equal(e.state.selection, "exa")
 })

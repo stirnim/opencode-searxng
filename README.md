@@ -54,7 +54,7 @@ export SEARXNG_FALLBACK=tavily
 
 | Option | Variable | |
 |---|---|---|
-| `url` | `SEARXNG_URL` | your SearXNG. Without it, the plugin does nothing. |
+| `url` | `SEARXNG_URL` | your SearXNG. Without it, web search is turned off (see below). |
 | `fallback` | `SEARXNG_FALLBACK` | optional: a built-in provider (`tavily`, `exa`, `parallel`, `firecrawl`, `tinyfish`) for when SearXNG cannot be reached |
 
 An option wins over its variable.
@@ -65,6 +65,9 @@ An option wins over its variable.
 - Makes it the default, so the built-in providers are not used and OpenCode does not ask which provider to
   allow. If your OpenCode config already sets `"websearch"`, that wins: `{"provider": "exa"}` keeps Exa, and
   `false` turns web search off.
+- Without a URL, turns web search off: OpenCode then does not offer the `websearch` tool at all. A plugin that
+  is installed but not configured (a new machine, a missing variable) should not hand your queries to the
+  hosted providers it is there to avoid. A `"websearch"` setting in your OpenCode config still wins.
 - Returns the first 8 results (URL, title, snippet, publication date when SearXNG has one), without duplicate
   URLs. A search times out after 20 seconds.
 - Checks first that SearXNG answers (`/healthz`, 2 seconds), and remembers the answer for a minute. When it

@@ -3,7 +3,7 @@
 //
 // Options (a "plugins" entry in opencode.json), or environment variables for a plugin that is only dropped
 // into a plugins directory:
-//   url        SEARXNG_URL        the SearXNG instance
+//   url        SEARXNG_URL        the SearXNG instance; without it, web search is turned off
 //   fallback   SEARXNG_FALLBACK   provider for when SearXNG cannot be reached, e.g. "tavily" (optional)
 // No imports, so it loads without installing anything.
 
@@ -92,8 +92,15 @@ export default {
   id: "opencode-searxng",
   setup: async (ctx: any) => {
     const base = text(ctx.options?.url) ?? text(process.env.SEARXNG_URL)
-    // No URL: leave web search as it is. Nothing is printed, the server's output can end up in the TUI.
-    if (!base) return
+    // Installed but no URL: turn web search off (opencode then does not offer the websearch tool) rather than
+    // leave the queries to its hosted providers, unless the opencode config chose something. Nothing is
+    // printed, the server's output can end up in the TUI.
+    if (!base) {
+      await ctx.websearch.transform((editor: any) => {
+        if (editor.default.get() === undefined) editor.default.set(false)
+      })
+      return
+    }
     const configured = text(ctx.options?.fallback) ?? text(process.env.SEARXNG_FALLBACK)
     const fallback = configured === "searxng" ? undefined : configured
     const health = healthCheck(base)
