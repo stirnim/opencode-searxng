@@ -1,0 +1,11 @@
+{
+  "name": "opencode-searxng",
+  "version": "0.1.0",
+  "description": "OpenCode v2 plugin: web search through your own SearXNG instance",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
